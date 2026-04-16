@@ -866,9 +866,9 @@ def render_sidebar(stats: dict[str, str]) -> str:
     st.session_state.nav = nav
     st.sidebar.markdown("---")
     st.sidebar.write("**Demo notes**")
-    st.sidebar.write("- Built from your marketing project concept")
-    st.sidebar.write("- Free to deploy on Streamlit Community Cloud")
-    st.sidebar.write("- Session-based demo storage")
+    st.sidebar.write("- Built from the Anti-Fraud Judge launch plan")
+    st.sidebar.write("- Human-in-the-loop decision support")
+    st.sidebar.write("- Evidence-based routing and audit support")
     return nav
 
 
@@ -914,7 +914,10 @@ def main() -> None:
     nav = render_sidebar(stats)
 
     st.title("Anti-Fraud Judge")
-    st.caption("Fast. Fair. Auditable. A deployable product demo built from the launch plan.")
+    st.caption("Fast. Fair. Auditable. Live prototype for the Anti-Fraud Judge launch plan.")
+    st.write(
+        "This demo illustrates intake, triage, evidence briefing, and alert monitoring workflows for card-dispute operations teams."
+    )
 
     if nav == "Dashboard":
         render_dashboard(stats)
