@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ case.case_ref }} | Anti-Fraud Judge{% endblock %}
+{% block heading %}Case {{ case.case_ref }}{% endblock %}
+{% block content %}
+  <section class="card-grid three">
+    <article class="metric-card">
+      <span>Risk score</span>
+      <strong>{{ case.risk_score }}</strong>
+      <small>Confidence {{ case.confidence_score }}</small>
+    </article>
+    <article class="metric-card">
+      <span>Routing recommendation</span>
+      <strong>{{ case.route|pretty_route }}</strong>
+      <small>Launch threshold {{ model_threshold }}</small>
+    </article>
+    <article class="metric-card">
+      <span>SLA deadline</span>
+      <strong>{{ case.sla_deadline[:10] }}</strong>
+      <small>Status: {{ case.status.replace('_', ' ').title() }}</small>
+    </article>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <h3>Case summary</h3>
+      </div>
+      <div class="detail-grid">
+        <div><span>Institution</span><strong>{{ case.institution_name }}</strong></div>
+        <div><span>Cardholder</span><strong>{{ case.cardholder_name }}</strong></div>
+        <div><span>Merchant</span><strong>{{ case.merchant_name }}</strong></div>
+        <div><span>Category</span><strong>{{ case.merchant_category }}</strong></div>
+        <div><span>Amount</span><strong>{{ case.transaction_amount|currency }}</strong></div>
+        <div><span>Distance</span><strong>{{ case.distance_km }} km</strong></div>
+        <div><span>Prior disputes</span><strong>{{ case.prior_disputes }}</strong></div>
+        <div><span>Transactions / 30d</span><strong>{{ case.transaction_count_30d }}</strong></div>
+      </div>
+      <div class="narrative-block">
+        <h4>Claim narrative</h4>
+        <p>{{ case.claim_narrative or 'No claimant narrative provided.' }}</p>
+      </div>
+      <div class="narrative-block">
+        <h4>Supporting notes</h4>
+        <p>{{ case.supporting_notes or 'No supporting notes added.' }}</p>
+      </div>
+      {% if case.attachments %}
+        <div class="narrative-block">
+          <h4>Attachments</h4>
+          <ul class="feature-list">
+            {% for attachment in case.attachments %}
+              <li><a href="{{ url_for('uploaded_file', filename=attachment) }}" target="_blank">{{ attachment.split('/')[-1] }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h3>AI evidence brief</h3>
+      </div>
+      <pre class="brief">{{ case.evidence_brief }}</pre>
+      <h4>Top contributing signals</h4>
+      <div class="signal-list">
+        {% for signal in case.signals %}
+          <div class="signal-row">
+            <span>{{ signal.label }}</span>
+            <strong>{{ signal.value }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <h3>Actions</h3>
+      </div>
+      <div class="action-stack">
+        <form method="post" action="{{ url_for('reprocess_case', case_id=case.id) }}">
+          <button class="button" type="submit">Reprocess case</button>
+        </form>
+        <form method="post" action="{{ url_for('update_case_status', case_id=case.id) }}" class="inline-form">
+          <select name="status">
+            {% for option in ['open', 'under_review', 'resolved', 'closed'] %}
+              <option value="{{ option }}" {% if case.status == option %}selected{% endif %}>{{ option.replace('_', ' ').title() }}</option>
+            {% endfor %}
+          </select>
+          <button class="button secondary" type="submit">Update status</button>
+        </form>
+        <form method="post" action="{{ url_for('add_note', case_id=case.id) }}">
+          <textarea name="note" rows="4" placeholder="Add analyst commentary, next steps, or override rationale."></textarea>
+          <button class="button secondary" type="submit">Save analyst note</button>
+        </form>
+      </div>
+      {% if case.analyst_notes %}
+        <div class="narrative-block">
+          <h4>Analyst notes</h4>
+          <p>{{ case.analyst_notes }}</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h3>Alerts and audit trail</h3>
+      </div>
+      <div class="alert-list compact">
+        {% for alert in alerts %}
+          <div class="alert-card {{ alert.level }}">
+            <div>
+              <strong>{{ alert.title }}</strong>
+              <p>{{ alert.message }}</p>
+            </div>
+            <div class="alert-meta">
+              <small>{{ alert.created_at.replace('T', ' ') }}</small>
+              {% if alert.is_open %}
+                <form method="post" action="{{ url_for('resolve_alert', alert_id=alert.id) }}">
+                  <button class="text-button" type="submit">Close</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        {% else %}
+          <p class="empty-state">No alerts on this case.</p>
+        {% endfor %}
+      </div>
+      <div class="timeline">
+        {% for item in audit_logs %}
+          <div class="timeline-item">
+            <strong>{{ item.action.replace('_', ' ').title() }}</strong>
+            <p>{{ item.details }}</p>
+            <small>{{ item.actor }} · {{ item.created_at.replace('T', ' ') }}</small>
+          </div>
+        {% else %}
+          <p class="empty-state">No audit log entries yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+{% endblock %}

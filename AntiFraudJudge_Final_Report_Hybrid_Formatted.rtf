@@ -1,0 +1,270 @@
+{\rtf1\ansi\ansicpg1252\uc1\deff0
+{\fonttbl{\f0 Times New Roman;}}
+\paperw12240\paperh15840\margl1440\margr1440\margt1440\margb1440
+\widowctrl\ftnbj\aenddoc\formshade\viewkind1
+\fs24
+\pard\f0\sl480\slmult1\sa0\sb0 Anti-Fraud Judge\par
+\pard\f0\sl480\slmult1\sa0\sb0 A Hybrid-Data Launch Plan for an AI-Assisted Card-Dispute Triage Copilot\par
+\pard\f0\sl480\slmult1\sa0\sb0 Fast. Fair. Auditable.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Fengyuan Tian\par
+\pard\f0\sl480\slmult1\sa0\sb0 RSM 8542 \u8212? Analytics for Marketing Strategy\par
+\pard\f0\sl480\slmult1\sa0\sb0 Individual Project Final Report\par
+\pard\f0\sl480\slmult1\sa0\sb0 Hybrid Data Revision\par
+\pard\f0\sl480\slmult1\sa0\sb0 April 2026\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Executive Summary\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Anti-Fraud Judge is a business-to-business SaaS and API platform that helps card-dispute teams at financial institutions process cases faster while preserving full human accountability. Inspired by the AI Judge in the film Mercy, but designed around a human jury rather than as a replacement for one, the product returns three outputs for every dispute case in under two seconds: a fraud-and-abuse risk score, a routing suggestion (approve, request additional information, or escalate), and an auditable evidence brief that cites the underlying signals used in the recommendation. Final decisions remain with a human analyst.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The launch addresses a growing operational problem. Global card-dispute volume is projected to reach 337 million cases by 2026, a 41 percent increase over 2023 levels (Mastercard, 2025). Each dispute costs a financial institution roughly $9 to $10 to process (Mastercard, 2025), while U.S. issuers face a ten-business-day Regulation E window for provisional credit decisions (12 CFR \u167?1005.11). The result is backlog, rising labor cost, fraud leakage, and greater audit pressure.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 This revised version improves the analytics design relative to the fully simulated draft. It keeps simulation where public data does not exist, but replaces the transaction layer with a real public fraud dataset. Specifically, Module F (segmentation) remains simulated because no public issuer/BPO operating dataset includes automation maturity, compliance pressure, and dispute-team cost variables. Module E (threshold experimentation) is upgraded to a hybrid design: the Kaggle Credit Card Transactions Fraud Detection Dataset provides a realistic case pool and transaction-feature structure, while dispute-workflow outcomes such as handling time, escalation burden, and unresolved-loss consequences are simulated on top of that real case base.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The new case pool contains 1,296,675 transactions with a fraud rate of 0.58 percent, spanning 983 cards, 693 merchants, 14 transaction categories, and 51 states. A lightweight fraud-risk proxy trained on a temporal training window achieves an AUC of 0.857 on a temporal holdout set. A simulated A/B design built on that holdout shows that the AI copilot reduces handling time by 6.04 minutes per case (95 percent CI: 5.59 to 6.52). The threshold analysis, which combines real transaction patterns with simulated operational and fraud-loss consequences, identifies an optimal launch threshold of tau = 0.76. At that level, total cost is approximately $473 per 100 cases versus a baseline of $510, a 7.3 percent reduction.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The targeting decision remains unchanged and is still strongly supported by the analytics. The segmentation module ranks Compliance-Driven BPOs first, at roughly $0.17M on the composite pain index versus $0.09M for the next segment. Under 200 Monte Carlo shocks of plus or minus 30 percent, BPOs remain the top-ranked target in 100 percent of trials. Threshold sensitivity is also stable: the optimal tau stays in the [0.70, 0.80] range in 61 percent of the operational-scale and fraud-loss-scale shock grid, and stays within the broader [0.76, 0.87] range in all tested combinations.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The recommended launch action is therefore to keep the same beachhead segment, but to strengthen the credibility of the launch analytics by explicitly presenting Anti-Fraud Judge as a hybrid-data product plan: institution strategy from simulation, transaction realism from public data, and dispute-operations consequences from simulation anchored to that real case pool.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 1. Product Description\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Anti-Fraud Judge is a software-as-a-service application and a complementary API for card issuers, payment processors, and dispute-handling business process outsourcers (BPOs). The product is inserted into an institution\u8217?s existing dispute workflow as a triage layer. When a new dispute case is created in the institution\u8217?s case-management system, Anti-Fraud Judge ingests the available case payload and returns three outputs to the analyst queue within approximately two seconds.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 1.1 Three Outputs Per Case\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 First, the system produces a fraud-and-abuse risk score on a 0 to 1 scale. In the product concept, this score combines graph-network evidence across accounts, devices, IPs, and merchants with structured and unstructured case evidence. In the revised analytics implementation used for this paper, the transaction-level risk layer is anchored in a real public fraud dataset. Real features such as amount, merchant, category, distance anomaly, and card-level transaction history are used to generate a realistic case-risk ranking.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Second, the system returns a routing suggestion with three options: approve the dispute, request additional information, or escalate. The recommendation is not a final adjudication. It is a queue-management and evidence-prioritization recommendation for a human analyst.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Third, the system creates an evidence brief. In the envisioned product, the brief is generated in natural language and references source records so that every recommendation remains auditable. In this assignment, that claim is conceptually specified rather than empirically tested, because the public dataset used here does not contain cardholder narratives, merchant rebuttals, or analyst notes.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 1.2 Example User Experience\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Consider a disputed online charge. Anti-Fraud Judge receives the transaction amount, merchant category, transaction location, historical behavior of the card, and related fraud signals. The system returns a risk score of 0.78, suggests escalation, and highlights the specific features driving that result: unusually high amount relative to the card\u8217?s recent activity, a long distance between cardholder and merchant location, and an elevated historical fraud propensity for the merchant-category combination. The analyst reviews the brief, sees that the case is high-risk, and moves it to senior review.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 1.3 What Anti-Fraud Judge Is Not\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Anti-Fraud Judge does not make irreversible decisions autonomously. It is not a point-of-sale fraud blocker. It is not a system of record for disputes or chargebacks. It is a decision-support layer built around speed, traceability, and human accountability.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 2. Market Analysis\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 2.1 The Dispute-Operations Problem\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Card disputes are growing faster than underlying card transactions. Mastercard\u8217?s 2025 chargeback report projects 337 million global dispute cases by 2026, up materially from 2023 levels. Friendly fraud, card-not-present abuse, and e-commerce expansion all contribute to this trend. The consequence for dispute teams is operational congestion: more cases, the same regulatory deadlines, and limited analyst capacity.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Each dispute imposes direct labor cost. Mastercard estimates issuer processing cost at roughly $9.08 to $10.32 per dispute. Even when that number is interpreted conservatively, it implies millions of dollars in annual processing cost for a high-volume institution. For outsourced dispute processors, the economics can be even more painful because labor is a higher share of the cost structure and margin is thinner.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 2.2 Competitors and Substitutes\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The competitive set has three broad groups. Traditional rule-based vendors such as SAS, Actimize, and FICO Falcon offer auditability and enterprise trust, but are often slow to adapt to new fraud patterns and do not use richer evidence layers. Modern machine-learning fraud vendors such as Feedzai and Featurespace offer stronger predictive performance on structured transaction data, but typically focus on authorization-stage fraud rather than post-dispute triage. Finally, some teams build ad hoc workflows around general-purpose LLMs. Those are cheap to prototype but weak on governance, auditability, and integration discipline.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Anti-Fraud Judge occupies the gap between those groups: richer AI signals than legacy rule engines, stronger auditability and human oversight than black-box ML or DIY LLM wrappers, and a product focus explicitly centered on dispute triage rather than payment authorization.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 2.3 Company Capabilities and Constraints\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 For this launch plan, the company is assumed to be an early-stage venture with roughly ten people across engineering, ML, product, compliance, sales, and field deployment. That team can likely support only five to eight enterprise implementations in the first year. The launch strategy therefore needs to choose a narrow initial segment and a product wedge that can be implemented credibly.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 3. Target Segment and Positioning\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 3.1 Segmentation Logic\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The segmentation module remains institution-level and simulated because the public transaction dataset does not contain issuer, processor, or BPO identifiers, nor does it contain cost-per-case, automation maturity, or compliance-pressure variables. Four institution archetypes are simulated: Stretched Mid-Market Issuers, High-Volume Processors, Compliance-Driven BPOs, and Small Community Banks.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The composite pain index is defined as:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 pain = cost_per_case \u215? dispute_volume \u215? (1 - automation_level) \u215? compliance_pressure\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 This produces the following mean ranking:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Compliance-Driven BPOs: $0.17M\par
+\pard\f0\sl480\slmult1\sa0\sb0 High-Volume Processors: $0.09M\par
+\pard\f0\sl480\slmult1\sa0\sb0 Stretched Mid-Market Issuers: $0.04M\par
+\pard\f0\sl480\slmult1\sa0\sb0 Small Community Banks: $0.01M\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The BPO segment remains approximately twice as painful as the next segment and stays top-ranked in 100 percent of \u177?30 percent Monte Carlo shock trials. This still supports a BPO-first beachhead strategy.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 3.2 Beachhead Strategy\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The launch should begin with dispute-handling BPOs. Their pain is high, their sales cycle is shorter than that of large issuers, and the value of auditable evidence briefs is structurally greater because outsourced work is continuously reviewed by client banks.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 3.3 Positioning Statement\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 For fraud and dispute teams overwhelmed by caseload, Anti-Fraud Judge is the only AI triage platform that combines transaction-risk intelligence with auditable evidence briefs, accelerating routing without giving up human accountability.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 4. Pricing and Revenue Model\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The recommended pricing model remains hybrid SaaS:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Starter: $8,000 per month + $0.40 per case\par
+\pard\f0\sl480\slmult1\sa0\sb0 Growth: $18,000 per month + $0.25 per case\par
+\pard\f0\sl480\slmult1\sa0\sb0 Enterprise: custom volume pricing + SLA\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The logic remains the same as in the original version. A fixed fee covers integration and enablement. A usage fee ties value capture to dispute volume and processing savings. The analytics revision does not change the economics of the pricing model; it strengthens only the evidence base under the launch threshold and workflow claims.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 5. Channel Strategy\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The primary acquisition channel remains LinkedIn account-based marketing targeted to fraud-operations and chargeback leaders. Search remains a support channel for high-intent long-tail queries. Partner webinars with BPOs and compliance consultancies remain important credibility-transfer mechanisms. Industry events such as Money20/20 and MRC Vegas remain valuable because they concentrate both buyers and channel partners.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 6. Marketing Communications Plan\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The campaign concept remains \u8220?The Judge Has a Jury.\u8221? That phrase continues to express the core differentiation clearly: the product provides AI speed, but final accountability remains human. This is a stronger message than generic \u8220?AI for fraud\u8221? positioning because it addresses the actual buyer anxiety in regulated operational environments.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The message architecture remains:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Headline: Cut dispute handling time in half \u8212? without losing the audit trail.\par
+\pard\f0\sl480\slmult1\sa0\sb0 Sub-message: AI-assisted routing with human oversight, built for fraud and dispute teams facing Regulation E deadlines.\par
+\pard\f0\sl480\slmult1\sa0\sb0 Proof point: Every recommendation comes with an evidence brief that traces the signals used.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 7. Analytics\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 7.1 Revised Data Strategy\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The key improvement in this version is the shift from a fully simulated analytics design to a hybrid one. The original draft simulated both institution-level and case-level layers. In this revision, the institution layer is still simulated because no public data source provides the variables needed for go-to-market segmentation. However, the case pool for Module E is now drawn from the Kaggle Credit Card Transactions Fraud Detection Dataset, containing 1,296,675 rows in the local training file used here.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 That dataset includes fields such as:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 transaction time\par
+\pard\f0\sl480\slmult1\sa0\sb0 card identifier\par
+\pard\f0\sl480\slmult1\sa0\sb0 merchant\par
+\pard\f0\sl480\slmult1\sa0\sb0 category\par
+\pard\f0\sl480\slmult1\sa0\sb0 amount\par
+\pard\f0\sl480\slmult1\sa0\sb0 state\par
+\pard\f0\sl480\slmult1\sa0\sb0 customer and merchant geolocation\par
+\pard\f0\sl480\slmult1\sa0\sb0 fraud label\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The dataset therefore improves the realism of what a dispute case looks like at the transaction layer. It does not solve the entire problem because it lacks true dispute-operations outcomes such as analyst handling time, escalations, overrides, audit burden, or textual dispute narratives. Those still need to be simulated. The most accurate description of the analytics design is therefore:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 real transaction layer + simulated operating layer\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 7.2 Module F \u8212? Customer Segmentation\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Module F is unchanged in method and conclusion. Four latent institution archetypes are simulated across dispute volume, cost per case, chargeback rate, automation maturity, and compliance pressure. K-means-style profiling and the composite pain index continue to identify Compliance-Driven BPOs as the correct initial target.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 7.3 Module E \u8212? Hybrid Threshold Experimentation\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Module E is where the Kaggle dataset is integrated.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Step 1: Transaction-level feature engineering\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The script reads the public transaction dataset and engineers several features relevant to triage realism:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 log amount\par
+\pard\f0\sl480\slmult1\sa0\sb0 night-transaction flag\par
+\pard\f0\sl480\slmult1\sa0\sb0 distance between customer and merchant location\par
+\pard\f0\sl480\slmult1\sa0\sb0 card-level transaction count proxy\par
+\pard\f0\sl480\slmult1\sa0\sb0 merchant fraud-rate prior\par
+\pard\f0\sl480\slmult1\sa0\sb0 category fraud-rate prior\par
+\pard\f0\sl480\slmult1\sa0\sb0 state fraud-rate prior\par
+\pard\f0\sl480\slmult1\sa0\sb0 customer age\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Step 2: Realistic case-risk ranking\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 A simple logistic-regression risk proxy is trained on a temporal training window, using a balanced subsample of fraud and non-fraud observations for fitting. It is then evaluated on a natural-prevalence temporal holdout set. The holdout AUC is 0.857, which indicates that the model is not merely assigning random scores; it meaningfully ranks cases by fraud risk.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Step 3: Routing policy\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The holdout scores are converted into a 0 to 1 triage ranking. Cases in the bottom 20 percent of risk are mapped to \u8220?approve.\u8221? Cases between 0.20 and tau are mapped to \u8220?request additional information.\u8221? Cases above tau are mapped to \u8220?escalate.\u8221? This directly ties the threshold decision to the real transaction distribution.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Step 4: Simulated operating consequences\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Because the dataset lacks true dispute-team outcomes, operational costs are simulated on top of the real case pool. The model imposes:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 analyst-minute savings from the AI evidence layer\par
+\pard\f0\sl480\slmult1\sa0\sb0 higher burden when more cases are escalated\par
+\pard\f0\sl480\slmult1\sa0\sb0 unresolved-loss exposure when fraudulent cases are left in the approve or request-information buckets\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Both the operational block and the fraud-loss block are nonlinear. This reflects the intuition that queue congestion and fraud leakage become disproportionately expensive at the extremes.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 7.4 Main Results\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The A/B module samples 500 control cases and 500 treatment cases from the holdout pool and bootstraps the treatment effect 2,000 times. The result is:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 handling-time reduction = 6.04 minutes per case\par
+\pard\f0\sl480\slmult1\sa0\sb0 95 percent confidence interval = [5.59, 6.52]\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The threshold module evaluates tau from 0.50 to 0.95. The total-cost minimum is:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 tau* = 0.76\par
+\pard\f0\sl480\slmult1\sa0\sb0 total cost = approximately $473 per 100 cases\par
+\pard\f0\sl480\slmult1\sa0\sb0 baseline at tau = 0.50 = approximately $510 per 100 cases\par
+\pard\f0\sl480\slmult1\sa0\sb0 improvement = 7.3 percent\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 This result is materially stronger than the fully simulated draft because the shape of the threshold tradeoff is now driven by real transaction heterogeneity rather than by a purely author-specified synthetic case pool.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 7.5 Sensitivity and Robustness\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Threshold robustness is tested by independently scaling the operational-cost block and the fraud-loss block by plus or minus 30 percent over a 13 x 13 grid. The optimal threshold remains in the [0.70, 0.80] range in 61 percent of cells and stays in the broader [0.76, 0.87] range in all tested combinations.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Segment robustness is unchanged from the original design: Compliance-Driven BPOs remain the top-ranked segment in 100 percent of 200 shock trials.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 7.6 Limitations\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 This version is stronger than the original, but it is not a full end-to-end empirical test of dispute operations.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 First, the Kaggle data is a transaction-fraud dataset, not a dispute-case dataset. It improves case-level realism, not dispute-workflow realism.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Second, the dataset contains no free-text complaint narrative, merchant rebuttal, or analyst memo. Therefore, the LLM evidence-brief component is described conceptually but not evaluated empirically.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Third, the routing-cost and fraud-loss blocks remain simulated. They are now informed by real transaction distributions, but they are still not direct observations from a live dispute team.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 These limitations should be stated explicitly rather than hidden. Even with those constraints, the hybrid design is better than a fully simulated case layer because it grounds the launch decision in a real transaction environment.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 8. AI in Marketing\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 AI continues to play a structural role in launch execution, but with human review boundaries. Public firmographic data, job-title data from approved commercial tools, and first-party engagement data support targeting. Generative AI drafts landing pages, nurture sequences, and campaign variants. Human review remains mandatory for compliance-sensitive claims, pricing decisions, customer references, and customer-success interactions.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The symmetry with the product itself is intentional: AI accelerates execution, but a human remains accountable.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 9. Rollout, Measurement, and Risk\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 9.1 Rollout Sequence\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Phase 1: closed pilot with three BPO design partners\par
+\pard\f0\sl480\slmult1\sa0\sb0 Phase 2: broader BPO availability plus early mid-market issuer pilots\par
+\pard\f0\sl480\slmult1\sa0\sb0 Phase 3: expansion to large issuers and processors\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The hybrid analytics results support keeping this sequencing unchanged.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 9.2 Measurement Plan\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Primary KPIs remain:\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 median handling time per case\par
+\pard\f0\sl480\slmult1\sa0\sb0 AI recommendation acceptance rate\par
+\pard\f0\sl480\slmult1\sa0\sb0 override rate by route type\par
+\pard\f0\sl480\slmult1\sa0\sb0 pilot-to-paid conversion\par
+\pard\f0\sl480\slmult1\sa0\sb0 net dollar retention\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Because the threshold recommendation is now backed by a real transaction case pool, the most important next empirical step would be to replace the simulated handling-time layer with real pilot data during Phase 1.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 9.3 Non-Market Constraints\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Privacy, data governance, and model accountability remain central. The human-in-the-loop architecture is still strategically important because it reduces trust and regulatory concerns. The product should remain restricted to dispute-triage support rather than broader consumer scoring or autonomous adjudication.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Conclusion\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 The core strategic recommendation of Anti-Fraud Judge remains intact: launch first to Compliance-Driven BPOs, position around auditable AI with human accountability, and deploy through a focused B2B GTM motion. What changes in this revised version is the quality of the analytics evidence. The project no longer relies on a fully simulated case layer. Instead, it uses a real public transaction dataset to represent what the underlying cases actually look like, while preserving simulation only where public operating data does not exist.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 That hybrid design is a better fit for the assignment, a better fit for the product logic, and a more credible basis for the launch threshold recommendation.\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 References\par
+\pard\f0\sl480\slmult1\sa0\sb0\par
+\pard\f0\sl480\slmult1\sa0\sb0 Chargebacks911. (2026). Chargeback Stats: Key Dispute Data Points for 2026.\par
+\pard\f0\sl480\slmult1\sa0\sb0 Consumer Financial Protection Bureau. Regulation E, 12 CFR \u167?1005.11.\par
+\pard\f0\sl480\slmult1\sa0\sb0 kartik2112. (n.d.). Credit Card Transactions Fraud Detection Dataset. Kaggle. https://www.kaggle.com/datasets/kartik2112/fraud-detection/data\par
+\pard\f0\sl480\slmult1\sa0\sb0 Mastercard & Datos Insights. (2025). 2025 State of Chargebacks Report.\par
+\pard\f0\sl480\slmult1\sa0\sb0 Office of the Comptroller of the Currency. (2011). Supervisory Guidance on Model Risk Management (SR 11-7).\par
+}

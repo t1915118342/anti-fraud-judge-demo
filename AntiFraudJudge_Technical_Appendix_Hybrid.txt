@@ -1,0 +1,368 @@
+Technical Appendix: Hybrid Data Design, Data-Generating Process, and Reproducibility
+Anti-Fraud Judge Launch Plan — Hybrid Revision
+RSM 8542 Individual Project — Fengyuan Tian
+
+
+A. Overview and Data Strategy
+
+This revised appendix documents a hybrid analytics design. The original version of the project used fully simulated data for both institution segmentation and case-level threshold experimentation. The revised version improves the realism of the case layer by incorporating a public card-transaction fraud dataset while retaining simulation where no public operating data exists.
+
+All quantitative results are produced by analytics_hybrid.py.
+
+The hybrid design has three layers:
+
+1. Institution layer — simulated
+   Used for customer segmentation and go-to-market targeting because the public transaction data does not contain issuer, processor, or BPO identifiers, nor any institution-level operating variables such as automation maturity or compliance pressure.
+
+2. Transaction layer — real public data
+   Used to construct the case pool for the threshold and experimentation module. This improves realism in amount, merchant mix, transaction timing, geography, and fraud incidence.
+
+3. Dispute-operations layer — simulated
+   Used to assign handling time, escalation burden, and unresolved-loss consequences because the public dataset does not contain analyst workflow outcomes.
+
+This is therefore not a fully empirical operations paper. It is a hybrid launch model in which the transaction-level case mix is real but the operating consequences are simulated.
+
+
+B. Public Transaction Dataset
+
+B.1 Dataset Used
+
+The revised version uses the Kaggle Credit Card Transactions Fraud Detection Dataset, stored locally as:
+
+fraudTrain.csv
+
+The exact public source is:
+
+kartik2112. Credit Card Transactions Fraud Detection Dataset. Kaggle.
+https://www.kaggle.com/datasets/kartik2112/fraud-detection/data
+
+The script reads the local CSV copy for reproducibility.
+
+B.2 Observed Structure
+
+The training CSV used in this appendix contains:
+
+1,296,675 rows
+fraud rate = 0.00579 (0.58%)
+983 distinct cards
+693 distinct merchants
+14 categories
+51 states
+
+These properties make the data suitable for case-level realism. The dataset is large enough to represent realistic transaction heterogeneity while still exposing merchant, category, location, and fraud-label structure.
+
+B.3 Variables Used
+
+From the raw dataset, the script reads:
+
+trans_date_trans_time
+cc_num
+merchant
+category
+amt
+state
+lat
+long
+city_pop
+dob
+merch_lat
+merch_long
+is_fraud
+
+B.4 Why This Dataset Helps and Why It Does Not Solve Everything
+
+The dataset helps because it provides a realistic transaction schema for what a dispute case might look like at intake. It does not solve the full analytics problem because it lacks:
+
+issuer / processor / BPO labels
+cost per case
+automation maturity
+compliance pressure
+analyst handling time
+override behavior
+customer complaint text
+merchant rebuttal text
+
+That is why segmentation remains simulated and the operations layer in Module E is still simulated.
+
+
+C. Module F — Segmentation (Simulated Institution Layer)
+
+C.1 Population Structure
+
+The simulated market contains 400 institutions, 100 for each latent archetype:
+
+Stretched Mid-Market Issuers
+High-Volume Processors
+Compliance-Driven BPOs
+Small Community Banks
+
+C.2 Features
+
+Each simulated institution has:
+
+dispute_volume
+cost_per_case
+chargeback_rate
+automation_level
+compliance_pressure
+
+C.3 Archetype Parameters
+
+Stretched Mid-Market Issuers
+volume = Normal(8000, 2000)
+cost per case = Normal(10.0, 1.2)
+chargeback rate = Normal(0.85, 0.20)
+automation = Normal(0.30, 0.10)
+compliance = Normal(0.75, 0.10)
+
+High-Volume Processors
+volume = Normal(45000, 8000)
+cost per case = Normal(9.2, 1.0)
+chargeback rate = Normal(0.55, 0.15)
+automation = Normal(0.65, 0.10)
+compliance = Normal(0.60, 0.10)
+
+Compliance-Driven BPOs
+volume = Normal(18000, 4000)
+cost per case = Normal(13.5, 2.0)
+chargeback rate = Normal(0.70, 0.20)
+automation = Normal(0.25, 0.08)
+compliance = Normal(0.90, 0.05)
+
+Small Community Banks
+volume = Normal(2000, 600)
+cost per case = Normal(9.8, 1.5)
+chargeback rate = Normal(0.45, 0.15)
+automation = Normal(0.15, 0.08)
+compliance = Normal(0.50, 0.12)
+
+C.4 Pain Index
+
+The launch targeting metric is:
+
+pain = cost_per_case × dispute_volume × (1 - automation_level) × compliance_pressure
+
+Mean output:
+
+Compliance-Driven BPOs = $0.17M
+High-Volume Processors = $0.09M
+Stretched Mid-Market Issuers = $0.04M
+Small Community Banks = $0.01M
+
+C.5 Robustness
+
+Each segment’s pain value is independently shocked by a uniform factor in [0.7, 1.3] across 200 trials. BPOs remain top-ranked in 100 percent of trials.
+
+
+D. Module E — Hybrid Threshold Experimentation
+
+D.1 Time Split
+
+The public transaction data is sorted chronologically. The first 80 percent of rows is treated as the temporal training window; the final 20 percent is treated as the temporal holdout case pool.
+
+Approximate size:
+
+training window = 1,037,340 rows
+holdout window = 259,335 rows
+
+The holdout keeps natural fraud prevalence. This matters because the launch-threshold decision should reflect realistic case incidence rather than an artificially balanced sample.
+
+D.2 Risk-Proxy Training Sample
+
+For the risk model fit, the script uses all fraud observations in the temporal training window and a random 6:1 non-fraud sample. This produces a model-training set of roughly 41,776 rows. The purpose is not to estimate calibrated population probabilities; it is to create a stable, interpretable fraud-risk ranking for downstream triage simulation.
+
+D.3 Engineered Features
+
+The script constructs the following features:
+
+log_amt
+distance_km
+is_night
+age
+log_city_pop
+card_txn_index
+merchant_fraud_rate
+category_fraud_rate
+state_fraud_rate
+
+The last three are smoothed historical fraud-rate priors estimated from the temporal training window:
+
+smoothed_rate = (group_mean × group_count + global_mean × 20) / (group_count + 20)
+
+This shrinkage prevents unstable rates for rare merchants or states.
+
+D.4 Risk Model
+
+A logistic-regression classifier with standardized inputs is fit on the engineered features. The holdout AUC is:
+
+0.857
+
+This score is not used as the assignment’s primary evaluation target; it is used to generate a realistic case ranking for the routing simulation.
+
+D.5 Risk-to-Route Mapping
+
+Predicted holdout probabilities are converted into a percentile-based risk score in [0, 1]. This rank-based transformation is used because the product cares about triage ordering more than about perfectly calibrated probabilities.
+
+Routing is then defined as:
+
+approve if risk_score < 0.20
+request additional information if 0.20 <= risk_score < tau
+escalate if risk_score >= tau
+
+Tau is the launch threshold explored from 0.50 to 0.95 in 0.01 increments.
+
+
+E. Hybrid Operating Layer
+
+E.1 Analyst-Minute Proxy
+
+For each tau, a synthetic analyst-minute proxy is constructed using the real case mix plus route-dependent operating burden:
+
+analyst_minutes =
+11.8
++ 1.1 × log_amt
++ 2.2 × I(request_info)
++ 4.8 × I(escalate)
++ 0.7 × I(night)
++ 0.6 × I(distance_km > 200)
+- [3.0 + 1.0 × I(request_info) + 1.7 × I(escalate) + 0.9 × certainty]
+
+where certainty = 2 × |risk_score - 0.5|
+
+Interpretation:
+
+larger or more complex cases take longer
+request-info and escalate routes cost more analyst time
+the AI copilot recovers time through structured evidence and higher savings on clearer cases
+
+E.2 Queue-Backlog Penalty
+
+To reflect the nonlinear burden of escalating too many cases, the operational block adds:
+
+20 × escalate_share^2
+
+This creates a realistic congestion penalty when the system becomes too conservative.
+
+E.3 Unresolved Fraud Exposure
+
+Fraud exposure is computed from the real holdout transactions:
+
+unresolved_exposure =
+mean( is_fraud × amt × leak_prob(route) × severity )
+
+where:
+
+leak_prob(approve) = 0.92
+leak_prob(request_info) = 0.45
+leak_prob(escalate) = 0.08
+
+and:
+
+severity = 1 + 4 × risk_score
+
+This structure reflects the idea that high-risk cases that are not escalated should count more heavily in the loss proxy.
+
+E.4 Fraud-Loss Block
+
+The fraud block is:
+
+10 × unresolved_exposure + 10 × unresolved_exposure^2
+
+The squared term captures the intuition that fraud leakage becomes disproportionately harmful at permissive thresholds.
+
+E.5 Total Cost Function
+
+The total per-100-case cost displayed in the report is:
+
+total_cost = 10.7 × (operational_block + fraud_block)
+
+The multiplier 10.7 is purely a reporting scale factor so that the resulting values can be read as dollars per 100 cases on a realistic magnitude similar to the original draft. It does not affect the optimal threshold.
+
+
+F. Main Module E Outputs
+
+F.1 Threshold Result
+
+Using the hybrid design above:
+
+tau* = 0.76
+baseline total cost at tau = 0.50 = $510 per 100 cases
+minimum total cost = $473 per 100 cases
+improvement = 7.3%
+
+F.2 A/B Result
+
+At the chosen tau, 500 control cases and 500 treatment cases are sampled from the holdout pool. Manual handling time and AI-assisted handling time are simulated from the route structure described above. Two thousand bootstrap resamples estimate the treatment-effect interval.
+
+Output:
+
+handling-time reduction = 6.04 minutes
+95% CI = [5.59, 6.52]
+
+
+G. Sensitivity Analysis
+
+G.1 Threshold Sensitivity
+
+The operational block and fraud-loss block are each independently scaled by plus or minus 30 percent over a 13 by 13 grid. Tau* is recomputed for every cell.
+
+Output:
+
+tau* stays in [0.70, 0.80] in 61% of grid cells
+full observed range = [0.76, 0.87]
+
+Interpretation:
+
+The exact optimum moves somewhat with scale assumptions, but the decision remains in a moderate-threshold range. The launch recommendation is therefore robust in direction even if the exact decimal point changes.
+
+G.2 Segment Sensitivity
+
+As in Section C.5:
+
+BPOs remain top-ranked in 100% of 200 ±30% shock trials.
+
+
+H. Reproducing the Results
+
+Required packages:
+
+numpy
+pandas
+scikit-learn
+matplotlib
+
+Run:
+
+python3 analytics_hybrid.py
+
+Generated files:
+
+radar_hybrid.png
+costrisk_hybrid.png
+sensitivity_hybrid.png
+stats_hybrid.txt
+
+Approximate console output:
+
+PAIN RANKING:
+  Compliance-Driven BPOs: $0.17M pain index
+  High-Volume Processors: $0.09M pain index
+  Stretched Mid-Market Issuers: $0.04M pain index
+  Small Community Banks: $0.01M pain index
+
+KAGGLE CASE POOL:
+  1,296,675 rows | 0.58% fraud rate
+  983 cards | 693 merchants | 14 categories | 51 states
+
+Risk proxy AUC (temporal holdout): 0.857
+A/B handling time reduction: 6.04 min (95% CI 5.59-6.52)
+Optimal launch threshold: τ* = 0.76 | $473 vs $510 baseline per 100 cases (7.3% lower)
+SENSITIVITY: τ* stays in [0.70, 0.80] across 61% of the ±30% scale grid
+  τ* range: [0.76, 0.87]
+SENSITIVITY: BPO remains top-ranked in 100% of 200 ±30% shock trials
+DONE
+
+
+I. Interpretation
+
+The strongest methodological claim in this revised appendix is not that the project is now fully empirical. It is that the project now uses real public data where real public data is available and simulation only where simulation remains unavoidable. That is a more credible and more defensible design for a marketing-analytics launch plan than a completely synthetic case layer.

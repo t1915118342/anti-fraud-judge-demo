@@ -1,0 +1,374 @@
+{\rtf1\ansi\ansicpg1252\uc1\deff0
+{\fonttbl{\f0 Times New Roman;}}
+\paperw12240\paperh15840\margl1440\margr1440\margt1440\margb1440
+\widowctrl\ftnbj\aenddoc\formshade\viewkind1
+\fs24
+\pard\f0\sl240\slmult1\sa0\sb0 Technical Appendix: Hybrid Data Design, Data-Generating Process, and Reproducibility\par
+\pard\f0\sl240\slmult1\sa0\sb0 Anti-Fraud Judge Launch Plan \u8212? Hybrid Revision\par
+\pard\f0\sl240\slmult1\sa0\sb0 RSM 8542 Individual Project \u8212? Fengyuan Tian\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 A. Overview and Data Strategy\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 This revised appendix documents a hybrid analytics design. The original version of the project used fully simulated data for both institution segmentation and case-level threshold experimentation. The revised version improves the realism of the case layer by incorporating a public card-transaction fraud dataset while retaining simulation where no public operating data exists.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 All quantitative results are produced by analytics_hybrid.py.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The hybrid design has three layers:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 1. Institution layer \u8212? simulated\par
+\pard\f0\sl240\slmult1\sa0\sb0    Used for customer segmentation and go-to-market targeting because the public transaction data does not contain issuer, processor, or BPO identifiers, nor any institution-level operating variables such as automation maturity or compliance pressure.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 2. Transaction layer \u8212? real public data\par
+\pard\f0\sl240\slmult1\sa0\sb0    Used to construct the case pool for the threshold and experimentation module. This improves realism in amount, merchant mix, transaction timing, geography, and fraud incidence.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 3. Dispute-operations layer \u8212? simulated\par
+\pard\f0\sl240\slmult1\sa0\sb0    Used to assign handling time, escalation burden, and unresolved-loss consequences because the public dataset does not contain analyst workflow outcomes.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 This is therefore not a fully empirical operations paper. It is a hybrid launch model in which the transaction-level case mix is real but the operating consequences are simulated.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 B. Public Transaction Dataset\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 B.1 Dataset Used\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The revised version uses the Kaggle Credit Card Transactions Fraud Detection Dataset, stored locally as:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 fraudTrain.csv\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The exact public source is:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 kartik2112. Credit Card Transactions Fraud Detection Dataset. Kaggle.\par
+\pard\f0\sl240\slmult1\sa0\sb0 https://www.kaggle.com/datasets/kartik2112/fraud-detection/data\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The script reads the local CSV copy for reproducibility.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 B.2 Observed Structure\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The training CSV used in this appendix contains:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 1,296,675 rows\par
+\pard\f0\sl240\slmult1\sa0\sb0 fraud rate = 0.00579 (0.58%)\par
+\pard\f0\sl240\slmult1\sa0\sb0 983 distinct cards\par
+\pard\f0\sl240\slmult1\sa0\sb0 693 distinct merchants\par
+\pard\f0\sl240\slmult1\sa0\sb0 14 categories\par
+\pard\f0\sl240\slmult1\sa0\sb0 51 states\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 These properties make the data suitable for case-level realism. The dataset is large enough to represent realistic transaction heterogeneity while still exposing merchant, category, location, and fraud-label structure.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 B.3 Variables Used\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 From the raw dataset, the script reads:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 trans_date_trans_time\par
+\pard\f0\sl240\slmult1\sa0\sb0 cc_num\par
+\pard\f0\sl240\slmult1\sa0\sb0 merchant\par
+\pard\f0\sl240\slmult1\sa0\sb0 category\par
+\pard\f0\sl240\slmult1\sa0\sb0 amt\par
+\pard\f0\sl240\slmult1\sa0\sb0 state\par
+\pard\f0\sl240\slmult1\sa0\sb0 lat\par
+\pard\f0\sl240\slmult1\sa0\sb0 long\par
+\pard\f0\sl240\slmult1\sa0\sb0 city_pop\par
+\pard\f0\sl240\slmult1\sa0\sb0 dob\par
+\pard\f0\sl240\slmult1\sa0\sb0 merch_lat\par
+\pard\f0\sl240\slmult1\sa0\sb0 merch_long\par
+\pard\f0\sl240\slmult1\sa0\sb0 is_fraud\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 B.4 Why This Dataset Helps and Why It Does Not Solve Everything\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The dataset helps because it provides a realistic transaction schema for what a dispute case might look like at intake. It does not solve the full analytics problem because it lacks:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 issuer / processor / BPO labels\par
+\pard\f0\sl240\slmult1\sa0\sb0 cost per case\par
+\pard\f0\sl240\slmult1\sa0\sb0 automation maturity\par
+\pard\f0\sl240\slmult1\sa0\sb0 compliance pressure\par
+\pard\f0\sl240\slmult1\sa0\sb0 analyst handling time\par
+\pard\f0\sl240\slmult1\sa0\sb0 override behavior\par
+\pard\f0\sl240\slmult1\sa0\sb0 customer complaint text\par
+\pard\f0\sl240\slmult1\sa0\sb0 merchant rebuttal text\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 That is why segmentation remains simulated and the operations layer in Module E is still simulated.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 C. Module F \u8212? Segmentation (Simulated Institution Layer)\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 C.1 Population Structure\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The simulated market contains 400 institutions, 100 for each latent archetype:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Stretched Mid-Market Issuers\par
+\pard\f0\sl240\slmult1\sa0\sb0 High-Volume Processors\par
+\pard\f0\sl240\slmult1\sa0\sb0 Compliance-Driven BPOs\par
+\pard\f0\sl240\slmult1\sa0\sb0 Small Community Banks\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 C.2 Features\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Each simulated institution has:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 dispute_volume\par
+\pard\f0\sl240\slmult1\sa0\sb0 cost_per_case\par
+\pard\f0\sl240\slmult1\sa0\sb0 chargeback_rate\par
+\pard\f0\sl240\slmult1\sa0\sb0 automation_level\par
+\pard\f0\sl240\slmult1\sa0\sb0 compliance_pressure\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 C.3 Archetype Parameters\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Stretched Mid-Market Issuers\par
+\pard\f0\sl240\slmult1\sa0\sb0 volume = Normal(8000, 2000)\par
+\pard\f0\sl240\slmult1\sa0\sb0 cost per case = Normal(10.0, 1.2)\par
+\pard\f0\sl240\slmult1\sa0\sb0 chargeback rate = Normal(0.85, 0.20)\par
+\pard\f0\sl240\slmult1\sa0\sb0 automation = Normal(0.30, 0.10)\par
+\pard\f0\sl240\slmult1\sa0\sb0 compliance = Normal(0.75, 0.10)\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 High-Volume Processors\par
+\pard\f0\sl240\slmult1\sa0\sb0 volume = Normal(45000, 8000)\par
+\pard\f0\sl240\slmult1\sa0\sb0 cost per case = Normal(9.2, 1.0)\par
+\pard\f0\sl240\slmult1\sa0\sb0 chargeback rate = Normal(0.55, 0.15)\par
+\pard\f0\sl240\slmult1\sa0\sb0 automation = Normal(0.65, 0.10)\par
+\pard\f0\sl240\slmult1\sa0\sb0 compliance = Normal(0.60, 0.10)\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Compliance-Driven BPOs\par
+\pard\f0\sl240\slmult1\sa0\sb0 volume = Normal(18000, 4000)\par
+\pard\f0\sl240\slmult1\sa0\sb0 cost per case = Normal(13.5, 2.0)\par
+\pard\f0\sl240\slmult1\sa0\sb0 chargeback rate = Normal(0.70, 0.20)\par
+\pard\f0\sl240\slmult1\sa0\sb0 automation = Normal(0.25, 0.08)\par
+\pard\f0\sl240\slmult1\sa0\sb0 compliance = Normal(0.90, 0.05)\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Small Community Banks\par
+\pard\f0\sl240\slmult1\sa0\sb0 volume = Normal(2000, 600)\par
+\pard\f0\sl240\slmult1\sa0\sb0 cost per case = Normal(9.8, 1.5)\par
+\pard\f0\sl240\slmult1\sa0\sb0 chargeback rate = Normal(0.45, 0.15)\par
+\pard\f0\sl240\slmult1\sa0\sb0 automation = Normal(0.15, 0.08)\par
+\pard\f0\sl240\slmult1\sa0\sb0 compliance = Normal(0.50, 0.12)\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 C.4 Pain Index\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The launch targeting metric is:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 pain = cost_per_case \u215? dispute_volume \u215? (1 - automation_level) \u215? compliance_pressure\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Mean output:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Compliance-Driven BPOs = $0.17M\par
+\pard\f0\sl240\slmult1\sa0\sb0 High-Volume Processors = $0.09M\par
+\pard\f0\sl240\slmult1\sa0\sb0 Stretched Mid-Market Issuers = $0.04M\par
+\pard\f0\sl240\slmult1\sa0\sb0 Small Community Banks = $0.01M\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 C.5 Robustness\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Each segment\u8217?s pain value is independently shocked by a uniform factor in [0.7, 1.3] across 200 trials. BPOs remain top-ranked in 100 percent of trials.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 D. Module E \u8212? Hybrid Threshold Experimentation\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 D.1 Time Split\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The public transaction data is sorted chronologically. The first 80 percent of rows is treated as the temporal training window; the final 20 percent is treated as the temporal holdout case pool.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Approximate size:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 training window = 1,037,340 rows\par
+\pard\f0\sl240\slmult1\sa0\sb0 holdout window = 259,335 rows\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The holdout keeps natural fraud prevalence. This matters because the launch-threshold decision should reflect realistic case incidence rather than an artificially balanced sample.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 D.2 Risk-Proxy Training Sample\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 For the risk model fit, the script uses all fraud observations in the temporal training window and a random 6:1 non-fraud sample. This produces a model-training set of roughly 41,776 rows. The purpose is not to estimate calibrated population probabilities; it is to create a stable, interpretable fraud-risk ranking for downstream triage simulation.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 D.3 Engineered Features\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The script constructs the following features:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 log_amt\par
+\pard\f0\sl240\slmult1\sa0\sb0 distance_km\par
+\pard\f0\sl240\slmult1\sa0\sb0 is_night\par
+\pard\f0\sl240\slmult1\sa0\sb0 age\par
+\pard\f0\sl240\slmult1\sa0\sb0 log_city_pop\par
+\pard\f0\sl240\slmult1\sa0\sb0 card_txn_index\par
+\pard\f0\sl240\slmult1\sa0\sb0 merchant_fraud_rate\par
+\pard\f0\sl240\slmult1\sa0\sb0 category_fraud_rate\par
+\pard\f0\sl240\slmult1\sa0\sb0 state_fraud_rate\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The last three are smoothed historical fraud-rate priors estimated from the temporal training window:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 smoothed_rate = (group_mean \u215? group_count + global_mean \u215? 20) / (group_count + 20)\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 This shrinkage prevents unstable rates for rare merchants or states.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 D.4 Risk Model\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 A logistic-regression classifier with standardized inputs is fit on the engineered features. The holdout AUC is:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 0.857\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 This score is not used as the assignment\u8217?s primary evaluation target; it is used to generate a realistic case ranking for the routing simulation.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 D.5 Risk-to-Route Mapping\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Predicted holdout probabilities are converted into a percentile-based risk score in [0, 1]. This rank-based transformation is used because the product cares about triage ordering more than about perfectly calibrated probabilities.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Routing is then defined as:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 approve if risk_score < 0.20\par
+\pard\f0\sl240\slmult1\sa0\sb0 request additional information if 0.20 <= risk_score < tau\par
+\pard\f0\sl240\slmult1\sa0\sb0 escalate if risk_score >= tau\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Tau is the launch threshold explored from 0.50 to 0.95 in 0.01 increments.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 E. Hybrid Operating Layer\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 E.1 Analyst-Minute Proxy\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 For each tau, a synthetic analyst-minute proxy is constructed using the real case mix plus route-dependent operating burden:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 analyst_minutes =\par
+\pard\f0\sl240\slmult1\sa0\sb0 11.8\par
+\pard\f0\sl240\slmult1\sa0\sb0 + 1.1 \u215? log_amt\par
+\pard\f0\sl240\slmult1\sa0\sb0 + 2.2 \u215? I(request_info)\par
+\pard\f0\sl240\slmult1\sa0\sb0 + 4.8 \u215? I(escalate)\par
+\pard\f0\sl240\slmult1\sa0\sb0 + 0.7 \u215? I(night)\par
+\pard\f0\sl240\slmult1\sa0\sb0 + 0.6 \u215? I(distance_km > 200)\par
+\pard\f0\sl240\slmult1\sa0\sb0 - [3.0 + 1.0 \u215? I(request_info) + 1.7 \u215? I(escalate) + 0.9 \u215? certainty]\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 where certainty = 2 \u215? |risk_score - 0.5|\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Interpretation:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 larger or more complex cases take longer\par
+\pard\f0\sl240\slmult1\sa0\sb0 request-info and escalate routes cost more analyst time\par
+\pard\f0\sl240\slmult1\sa0\sb0 the AI copilot recovers time through structured evidence and higher savings on clearer cases\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 E.2 Queue-Backlog Penalty\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 To reflect the nonlinear burden of escalating too many cases, the operational block adds:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 20 \u215? escalate_share^2\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 This creates a realistic congestion penalty when the system becomes too conservative.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 E.3 Unresolved Fraud Exposure\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Fraud exposure is computed from the real holdout transactions:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 unresolved_exposure =\par
+\pard\f0\sl240\slmult1\sa0\sb0 mean( is_fraud \u215? amt \u215? leak_prob(route) \u215? severity )\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 where:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 leak_prob(approve) = 0.92\par
+\pard\f0\sl240\slmult1\sa0\sb0 leak_prob(request_info) = 0.45\par
+\pard\f0\sl240\slmult1\sa0\sb0 leak_prob(escalate) = 0.08\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 and:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 severity = 1 + 4 \u215? risk_score\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 This structure reflects the idea that high-risk cases that are not escalated should count more heavily in the loss proxy.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 E.4 Fraud-Loss Block\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The fraud block is:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 10 \u215? unresolved_exposure + 10 \u215? unresolved_exposure^2\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The squared term captures the intuition that fraud leakage becomes disproportionately harmful at permissive thresholds.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 E.5 Total Cost Function\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The total per-100-case cost displayed in the report is:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 total_cost = 10.7 \u215? (operational_block + fraud_block)\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The multiplier 10.7 is purely a reporting scale factor so that the resulting values can be read as dollars per 100 cases on a realistic magnitude similar to the original draft. It does not affect the optimal threshold.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 F. Main Module E Outputs\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 F.1 Threshold Result\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Using the hybrid design above:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 tau* = 0.76\par
+\pard\f0\sl240\slmult1\sa0\sb0 baseline total cost at tau = 0.50 = $510 per 100 cases\par
+\pard\f0\sl240\slmult1\sa0\sb0 minimum total cost = $473 per 100 cases\par
+\pard\f0\sl240\slmult1\sa0\sb0 improvement = 7.3%\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 F.2 A/B Result\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 At the chosen tau, 500 control cases and 500 treatment cases are sampled from the holdout pool. Manual handling time and AI-assisted handling time are simulated from the route structure described above. Two thousand bootstrap resamples estimate the treatment-effect interval.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Output:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 handling-time reduction = 6.04 minutes\par
+\pard\f0\sl240\slmult1\sa0\sb0 95% CI = [5.59, 6.52]\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 G. Sensitivity Analysis\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 G.1 Threshold Sensitivity\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The operational block and fraud-loss block are each independently scaled by plus or minus 30 percent over a 13 by 13 grid. Tau* is recomputed for every cell.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Output:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 tau* stays in [0.70, 0.80] in 61% of grid cells\par
+\pard\f0\sl240\slmult1\sa0\sb0 full observed range = [0.76, 0.87]\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Interpretation:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The exact optimum moves somewhat with scale assumptions, but the decision remains in a moderate-threshold range. The launch recommendation is therefore robust in direction even if the exact decimal point changes.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 G.2 Segment Sensitivity\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 As in Section C.5:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 BPOs remain top-ranked in 100% of 200 \u177?30% shock trials.\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 H. Reproducing the Results\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Required packages:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 numpy\par
+\pard\f0\sl240\slmult1\sa0\sb0 pandas\par
+\pard\f0\sl240\slmult1\sa0\sb0 scikit-learn\par
+\pard\f0\sl240\slmult1\sa0\sb0 matplotlib\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Run:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 python3 analytics_hybrid.py\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Generated files:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 radar_hybrid.png\par
+\pard\f0\sl240\slmult1\sa0\sb0 costrisk_hybrid.png\par
+\pard\f0\sl240\slmult1\sa0\sb0 sensitivity_hybrid.png\par
+\pard\f0\sl240\slmult1\sa0\sb0 stats_hybrid.txt\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Approximate console output:\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 PAIN RANKING:\par
+\pard\f0\sl240\slmult1\sa0\sb0   Compliance-Driven BPOs: $0.17M pain index\par
+\pard\f0\sl240\slmult1\sa0\sb0   High-Volume Processors: $0.09M pain index\par
+\pard\f0\sl240\slmult1\sa0\sb0   Stretched Mid-Market Issuers: $0.04M pain index\par
+\pard\f0\sl240\slmult1\sa0\sb0   Small Community Banks: $0.01M pain index\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 KAGGLE CASE POOL:\par
+\pard\f0\sl240\slmult1\sa0\sb0   1,296,675 rows | 0.58% fraud rate\par
+\pard\f0\sl240\slmult1\sa0\sb0   983 cards | 693 merchants | 14 categories | 51 states\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 Risk proxy AUC (temporal holdout): 0.857\par
+\pard\f0\sl240\slmult1\sa0\sb0 A/B handling time reduction: 6.04 min (95% CI 5.59-6.52)\par
+\pard\f0\sl240\slmult1\sa0\sb0 Optimal launch threshold: \u964?* = 0.76 | $473 vs $510 baseline per 100 cases (7.3% lower)\par
+\pard\f0\sl240\slmult1\sa0\sb0 SENSITIVITY: \u964?* stays in [0.70, 0.80] across 61% of the \u177?30% scale grid\par
+\pard\f0\sl240\slmult1\sa0\sb0   \u964?* range: [0.76, 0.87]\par
+\pard\f0\sl240\slmult1\sa0\sb0 SENSITIVITY: BPO remains top-ranked in 100% of 200 \u177?30% shock trials\par
+\pard\f0\sl240\slmult1\sa0\sb0 DONE\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 I. Interpretation\par
+\pard\f0\sl240\slmult1\sa0\sb0\par
+\pard\f0\sl240\slmult1\sa0\sb0 The strongest methodological claim in this revised appendix is not that the project is now fully empirical. It is that the project now uses real public data where real public data is available and simulation only where simulation remains unavoidable. That is a more credible and more defensible design for a marketing-analytics launch plan than a completely synthetic case layer.\par
+}

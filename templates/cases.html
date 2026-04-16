@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Case Queue | Anti-Fraud Judge{% endblock %}
+{% block heading %}Case Queue{% endblock %}
+{% block content %}
+  <section class="panel">
+    <form class="filters" method="get">
+      <input type="text" name="q" placeholder="Search case, customer, merchant..." value="{{ filters.q }}">
+      <select name="status">
+        <option value="">All statuses</option>
+        {% for option in ['open', 'under_review', 'resolved', 'closed'] %}
+          <option value="{{ option }}" {% if filters.status == option %}selected{% endif %}>{{ option.replace('_', ' ').title() }}</option>
+        {% endfor %}
+      </select>
+      <select name="route">
+        <option value="">All routes</option>
+        {% for option in ['approve', 'request_info', 'escalate'] %}
+          <option value="{{ option }}" {% if filters.route == option %}selected{% endif %}>{{ option|pretty_route }}</option>
+        {% endfor %}
+      </select>
+      <button class="button" type="submit">Filter</button>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Case</th>
+            <th>Institution</th>
+            <th>Merchant</th>
+            <th>Amount</th>
+            <th>Risk</th>
+            <th>Route</th>
+            <th>Status</th>
+            <th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for case in cases %}
+            <tr>
+              <td><a href="{{ url_for('case_detail', case_id=case.id) }}">{{ case.case_ref }}</a></td>
+              <td>{{ case.institution_name }}</td>
+              <td>{{ case.merchant_name }}</td>
+              <td>{{ case.transaction_amount|currency }}</td>
+              <td>{{ case.risk_score }}</td>
+              <td><span class="pill {{ case.alert_level }}">{{ case.route|pretty_route }}</span></td>
+              <td>{{ case.status.replace('_', ' ').title() }}</td>
+              <td>{{ case.updated_at.replace('T', ' ') }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="8" class="empty-cell">No cases match the current filters.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

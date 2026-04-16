@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}New Case | Anti-Fraud Judge{% endblock %}
+{% block heading %}New Dispute Intake{% endblock %}
+{% block content %}
+  <section class="panel">
+    <div class="panel-head">
+      <h3>Submit a new case</h3>
+      <p class="muted">All fields and labels are in English for direct demo use.</p>
+    </div>
+    <form class="form-grid" method="post" enctype="multipart/form-data">
+      <label>
+        Institution name
+        <input type="text" name="institution_name" placeholder="Northline BPO Services" required>
+      </label>
+      <label>
+        Cardholder name
+        <input type="text" name="cardholder_name" placeholder="Maya Chen" required>
+      </label>
+      <label>
+        Cardholder email
+        <input type="email" name="email" placeholder="maya.chen@example.com">
+      </label>
+      <label>
+        Card last 4
+        <input type="text" name="card_last4" maxlength="4" placeholder="1842">
+      </label>
+      <label>
+        Transaction amount (USD)
+        <input type="number" step="0.01" min="0" name="transaction_amount" placeholder="847.22" required>
+      </label>
+      <label>
+        Merchant name
+        <input type="text" name="merchant_name" placeholder="SkyBridge Electronics" required>
+      </label>
+      <label>
+        Merchant category
+        <input type="text" name="merchant_category" placeholder="shopping_net" required>
+      </label>
+      <label>
+        Transaction timestamp
+        <input type="datetime-local" name="transaction_at" required>
+      </label>
+      <label>
+        Customer state
+        <input type="text" name="customer_state" maxlength="2" placeholder="NY">
+      </label>
+      <label>
+        Merchant state
+        <input type="text" name="merchant_state" maxlength="2" placeholder="NV">
+      </label>
+      <label>
+        Customer latitude
+        <input type="number" step="0.0001" name="customer_lat" placeholder="40.7128">
+      </label>
+      <label>
+        Customer longitude
+        <input type="number" step="0.0001" name="customer_lon" placeholder="-74.0060">
+      </label>
+      <label>
+        Merchant latitude
+        <input type="number" step="0.0001" name="merchant_lat" placeholder="36.1699">
+      </label>
+      <label>
+        Merchant longitude
+        <input type="number" step="0.0001" name="merchant_lon" placeholder="-115.1398">
+      </label>
+      <label>
+        Transactions in last 30 days
+        <input type="number" min="0" name="transaction_count_30d" placeholder="19">
+      </label>
+      <label>
+        Prior disputes
+        <input type="number" min="0" name="prior_disputes" placeholder="2">
+      </label>
+      <label class="full-span">
+        Claim narrative
+        <textarea name="claim_narrative" rows="5" placeholder="Customer states this was an unauthorized overnight purchase and requests immediate review."></textarea>
+      </label>
+      <label class="full-span">
+        Supporting notes
+        <textarea name="supporting_notes" rows="4" placeholder="Merchant response pending. Device mismatch noted by upstream fraud engine."></textarea>
+      </label>
+      <label class="full-span">
+        Attach supporting files
+        <input type="file" name="attachments" multiple>
+      </label>
+      <div class="full-span submit-row">
+        <div class="hint-card">
+          <strong>Routing policy in this prototype</strong>
+          <p>Approve if score &lt; 0.20, request information if score is below {{ model_threshold }}, escalate if score is at or above {{ model_threshold }}.</p>
+        </div>
+        <button class="button" type="submit">Submit and triage case</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

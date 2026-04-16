@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Launch Analytics | Anti-Fraud Judge{% endblock %}
+{% block heading %}Launch Analytics{% endblock %}
+{% block content %}
+  <section class="panel">
+    <div class="panel-head">
+      <h3>Hybrid-data calibration from the report</h3>
+      <p class="muted">These visuals come from the analytics work you already completed.</p>
+    </div>
+    <div class="stats-grid large">
+      <div>
+        <span>Risk proxy AUC</span>
+        <strong>{{ stats.get('risk_auc', '0.857') }}</strong>
+      </div>
+      <div>
+        <span>Optimal threshold</span>
+        <strong>{{ stats.get('opt_tau', '0.76') }}</strong>
+      </div>
+      <div>
+        <span>Cost / 100 cases</span>
+        <strong>${{ stats.get('opt_total', '473') }}</strong>
+      </div>
+      <div>
+        <span>Reduction vs baseline</span>
+        <strong>{{ stats.get('pct_reduction', '7.3') }}%</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="card-grid three">
+    <article class="panel image-panel">
+      <h3>Segmentation</h3>
+      <img src="{{ url_for('serve_asset', filename='radar_hybrid.png') }}" alt="Segmentation radar chart">
+    </article>
+    <article class="panel image-panel">
+      <h3>Cost-risk curve</h3>
+      <img src="{{ url_for('serve_asset', filename='costrisk_hybrid.png') }}" alt="Cost risk curve">
+    </article>
+    <article class="panel image-panel">
+      <h3>Sensitivity</h3>
+      <img src="{{ url_for('serve_asset', filename='sensitivity_hybrid.png') }}" alt="Sensitivity heatmap">
+    </article>
+  </section>
+{% endblock %}

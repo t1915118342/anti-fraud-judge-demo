@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Alerts | Anti-Fraud Judge{% endblock %}
+{% block heading %}Alert Center{% endblock %}
+{% block content %}
+  <section class="panel">
+    <div class="panel-head">
+      <h3>{{ 'Open alerts' if open_only else 'Closed alerts' }}</h3>
+      <div class="toggle-links">
+        <a href="{{ url_for('alerts', open='1') }}">Open</a>
+        <a href="{{ url_for('alerts', open='0') }}">Closed</a>
+      </div>
+    </div>
+    <div class="alert-list">
+      {% for alert in alerts %}
+        <div class="alert-card {{ alert.level }}">
+          <div>
+            <strong>{{ alert.title }}</strong>
+            <p>{{ alert.message }}</p>
+            <small>{{ alert.case_ref }} · {{ alert.cardholder_name }} · {{ alert.route|pretty_route }}</small>
+          </div>
+          <div class="alert-meta">
+            <small>{{ alert.created_at.replace('T', ' ') }}</small>
+            {% if alert.is_open %}
+              <form method="post" action="{{ url_for('resolve_alert', alert_id=alert.id) }}">
+                <button class="button secondary" type="submit">Resolve</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <p class="empty-state">No alerts available in this view.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

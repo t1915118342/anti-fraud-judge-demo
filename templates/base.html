@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Anti-Fraud Judge{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <div class="page-shell">
+      <aside class="sidebar">
+        <a class="brand" href="{{ url_for('dashboard') }}">
+          <span class="brand-mark">AFJ</span>
+          <span>
+            <strong>Anti-Fraud Judge</strong>
+            <small>Human-in-the-loop dispute triage</small>
+          </span>
+        </a>
+        <nav class="nav">
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('new_case') }}">New Case</a>
+          <a href="{{ url_for('cases') }}">Case Queue</a>
+          <a href="{{ url_for('alerts') }}">Alerts</a>
+          <a href="{{ url_for('analytics') }}">Launch Analytics</a>
+        </nav>
+        <div class="sidebar-note">
+          <p>Recommended launch threshold</p>
+          <strong>&tau; = 0.76</strong>
+          <small>Aligned with the hybrid analysis in your report.</small>
+        </div>
+      </aside>
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Prototype environment</p>
+            <h1>{% block heading %}Anti-Fraud Judge{% endblock %}</h1>
+          </div>
+          <div class="topbar-actions">
+            <a class="button secondary" href="{{ url_for('new_case') }}">Create case</a>
+            <a class="button" href="{{ url_for('cases') }}">Open queue</a>
+          </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <section class="flash-stack">
+              {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+              {% endfor %}
+            </section>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </body>
+</html>

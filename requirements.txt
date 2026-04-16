@@ -1,0 +1,5 @@
+Flask>=3.0,<4.0
+gunicorn>=22,<24
+streamlit>=1.44,<2.0
+pandas>=2.2,<3.0
+plotly>=5.24,<6.0

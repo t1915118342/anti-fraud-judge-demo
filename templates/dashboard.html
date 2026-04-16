@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Anti-Fraud Judge{% endblock %}
+{% block heading %}Operations Dashboard{% endblock %}
+{% block content %}
+  <section class="hero-panel">
+    <div>
+      <p class="eyebrow">Live dispute triage</p>
+      <h2>One queue for intake, scoring, routing, and alerting.</h2>
+      <p class="lede">
+        This prototype turns your project into a usable workflow: analysts can submit cases,
+        persist them in SQLite, auto-generate routing recommendations, and monitor alerts and SLA risk.
+      </p>
+    </div>
+    <div class="hero-metrics">
+      <div class="mini-stat">
+        <span>Hybrid-model AUC</span>
+        <strong>{{ metrics.stats.get('risk_auc', '0.857') }}</strong>
+      </div>
+      <div class="mini-stat">
+        <span>Optimal threshold</span>
+        <strong>{{ metrics.stats.get('opt_tau', '0.76') }}</strong>
+      </div>
+      <div class="mini-stat">
+        <span>Time saved / case</span>
+        <strong>{{ metrics.stats.get('time_delta', '6.04') }} min</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="card-grid four">
+    <article class="metric-card">
+      <span>Total cases</span>
+      <strong>{{ metrics.summary.get('total_cases', 0) }}</strong>
+      <small>Seeded + newly submitted disputes</small>
+    </article>
+    <article class="metric-card">
+      <span>Open queue</span>
+      <strong>{{ metrics.summary.get('open_cases', 0) }}</strong>
+      <small>Cases not yet closed</small>
+    </article>
+    <article class="metric-card">
+      <span>Escalations</span>
+      <strong>{{ metrics.at_risk_count }}</strong>
+      <small>Cases currently above threshold</small>
+    </article>
+    <article class="metric-card">
+      <span>Open alerts</span>
+      <strong>{{ metrics.summary.get('open_alerts', 0) }}</strong>
+      <small>Monitoring items awaiting action</small>
+    </article>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <h3>Recent cases</h3>
+        <a href="{{ url_for('cases') }}">View all</a>
+      </div>
+      <div class="case-list">
+        {% for case in recent_cases %}
+          <a class="case-row" href="{{ url_for('case_detail', case_id=case.id) }}">
+            <div>
+              <strong>{{ case.case_ref }}</strong>
+              <p>{{ case.cardholder_name }} · {{ case.merchant_name }}</p>
+            </div>
+            <div class="row-meta">
+              <span class="pill {{ case.alert_level }}">{{ case.route|pretty_route }}</span>
+              <strong>{{ case.risk_score }}</strong>
+            </div>
+          </a>
+        {% else %}
+          <p class="empty-state">No cases available yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h3>Open alerts</h3>
+        <a href="{{ url_for('alerts') }}">Alert center</a>
+      </div>
+      <div class="alert-list">
+        {% for alert in alerts %}
+          <div class="alert-card {{ alert.level }}">
+            <div>
+              <strong>{{ alert.title }}</strong>
+              <p>{{ alert.message }}</p>
+            </div>
+            <div class="alert-meta">
+              <span>{{ alert.case_ref }}</span>
+              <small>{{ alert.route|pretty_route }}</small>
+            </div>
+          </div>
+        {% else %}
+          <p class="empty-state">No open alerts.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <h3>What the app already demonstrates</h3>
+      </div>
+      <ul class="feature-list">
+        <li>Structured intake for dispute metadata, claimant narrative, and attachments</li>
+        <li>Persistent case records, alerts, and audit logs backed by SQLite</li>
+        <li>Risk scoring based on amount, distance anomaly, category prior, history, and narrative signals</li>
+        <li>Three-way routing aligned with your report: approve, request info, escalate</li>
+        <li>Auto-generated evidence brief and human review workflow</li>
+      </ul>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h3>Launch calibration</h3>
+        <a href="{{ url_for('analytics') }}">See charts</a>
+      </div>
+      <div class="stats-grid">
+        <div>
+          <span>Case pool</span>
+          <strong>{{ metrics.stats.get('dataset_rows', '1296675') }}</strong>
+        </div>
+        <div>
+          <span>Fraud rate</span>
+          <strong>{{ metrics.stats.get('dataset_fraud_rate', '0.005789') }}</strong>
+        </div>
+        <div>
+          <span>BPO top-rank share</span>
+          <strong>{{ metrics.stats.get('bpo_top_rank_share', '100') }}%</strong>
+        </div>
+        <div>
+          <span>Cost reduction</span>
+          <strong>{{ metrics.stats.get('pct_reduction', '7.3') }}%</strong>
+        </div>
+      </div>
+    </article>
+  </section>
+{% endblock %}
